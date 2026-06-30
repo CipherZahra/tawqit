@@ -10,6 +10,7 @@ export const classSubjectSchema = z.object({
     .min(1, "Weekly hours must be at least 1")
     .max(10, "Weekly hours must be at most 10")
     .default(2),
+  schoolId: z.string().min(1, "School is required"),
 });
 
 export type ClassSubjectFormData = z.infer<typeof classSubjectSchema>;

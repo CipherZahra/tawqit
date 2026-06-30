@@ -13,6 +13,7 @@ export const roomSchema = z.object({
     .int("Capacity must be an integer")
     .min(1, "Capacity must be at least 1")
     .default(30),
+  schoolId: z.string().min(1, "School is required"),
 });
 
 export type RoomFormData = z.infer<typeof roomSchema>;

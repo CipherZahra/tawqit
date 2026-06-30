@@ -24,6 +24,7 @@ export const teacherSchema = z.object({
     .optional()
     .or(z.literal("")),
   color: z.string().default("#3b82f6"),
+  schoolId: z.string().min(1, "School is required"),
 });
 
 export type TeacherFormData = z.infer<typeof teacherSchema>;

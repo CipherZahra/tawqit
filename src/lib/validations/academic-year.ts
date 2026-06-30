@@ -8,6 +8,7 @@ export const academicYearSchema = z.object({
   startDate: z.string().min(1, "Start date is required"),
   endDate: z.string().min(1, "End date is required"),
   isActive: z.boolean().default(false),
+  schoolId: z.string().min(1, "School is required"),
 });
 
 export type AcademicYearFormData = z.infer<typeof academicYearSchema>;

@@ -11,6 +11,7 @@ export const subjectSchema = z.object({
     .max(10, "Short name must be 10 characters or less"),
   color: z.string().default("#6366f1"),
   requiresSpecialRoom: z.boolean().default(false),
+  schoolId: z.string().min(1, "School is required"),
 });
 
 export type SubjectFormData = z.infer<typeof subjectSchema>;

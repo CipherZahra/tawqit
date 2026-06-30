@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -7,15 +7,10 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Tawqit — Smart Time Management",
+  title: "Tawqit — School Timetable Management",
   description:
-    "Tawqit helps you take control of your time with intelligent scheduling, task tracking, and productivity insights.",
+    "Tawqit helps Algerian middle schools (CEM) generate and manage timetables efficiently.",
 };
 
 export default function RootLayout({
@@ -24,11 +19,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full scroll-smooth antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-white text-zinc-900 font-sans">
+    <html lang="en" className={`${geistSans.variable} antialiased`}>
+      <body className="min-h-screen bg-white font-sans text-zinc-900">
         {children}
       </body>
     </html>

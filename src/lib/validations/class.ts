@@ -12,6 +12,7 @@ export const classSchema = z.object({
     .min(0, "Student count cannot be negative")
     .default(0),
   shift: z.enum(["MORNING", "AFTERNOON", "FULL_DAY"]).default("FULL_DAY"),
+  schoolId: z.string().min(1, "School is required"),
 });
 
 export type ClassFormData = z.infer<typeof classSchema>;
