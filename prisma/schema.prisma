@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Shift {
+  MORNING
+  AFTERNOON
+  FULL_DAY
+}
+
+enum EmploymentType {
+  PERMANENT
+  TEMPORARY
+  PART_TIME
+}
+
+enum RoomType {
+  CLASSROOM
+  SCIENCE_LAB
+  COMPUTER_LAB
+  GYM
+  LIBRARY
+  OTHER
+}
+
+enum DayOfWeek {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+}
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Level {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  order     Int     @unique
+  classes   Class[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Class {
+  id           String          @id @default(cuid())
+  name         String          @unique
+  levelId      String
+  level        Level           @relation(fields: [levelId], references: [id])
+  studentCount Int             @default(0)
+  shift        Shift           @default(FULL_DAY)
+  classSubjects ClassSubject[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model Teacher {
+  id             String          @id @default(cuid())
+  firstName      String
+  lastName       String
+  email          String          @unique
+  phone          String?
+  employmentType EmploymentType  @default(PERMANENT)
+  speciality     String?
+  color          String          @default("#3b82f6")
+  teacherSubjects TeacherSubject[]
+  classSubjects  ClassSubject[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@map("teachers")
+}
+
+model Subject {
+  id               String          @id @default(cuid())
+  name             String          @unique
+  shortName        String          @unique
+  color            String          @default("#6366f1")
+  requiresSpecialRoom Boolean       @default(false)
+  teacherSubjects  TeacherSubject[]
+  classSubjects    ClassSubject[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model Room {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  type      RoomType @default(CLASSROOM)
+  capacity  Int      @default(30)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TimeSlot {
+  id           String    @id @default(cuid())
+  dayOfWeek    DayOfWeek
+  periodNumber Int
+  startTime    String
+  endTime      String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([dayOfWeek, periodNumber])
+}
+
+model TeacherSubject {
+  id        String   @id @default(cuid())
+  teacherId String
+  teacher   Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([teacherId, subjectId])
+  @@map("teacher_subjects")
+}
+
+model ClassSubject {
+  id          String   @id @default(cuid())
+  classId     String
+  class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId   String
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacherId   String
+  teacher     Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  weeklyHours Int      @default(2)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([classId, subjectId])
+  @@map("class_subjects")
+}
