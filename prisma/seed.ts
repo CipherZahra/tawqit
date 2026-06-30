@@ -168,10 +168,10 @@ async function main() {
   const allSlots = await prisma.timeSlot.findMany({ where: { schoolId: s } });
   if (allSlots.length > 0) {
     for (const p of allSlots.filter((t) => t.dayOfWeek === "THURSDAY" && t.periodNumber >= 5)) {
-      await prisma.teacherAvailability.create({ data: { teacherId: teachers[4].id, dayOfWeek: "THURSDAY", periodId: p.id, isAvailable: false, schoolId: s } });
+      await prisma.teacherAvailability.create({ data: { teacherId: teachers[4].id, dayOfWeek: "THURSDAY", periodId: p.id, available: false, schoolId: s } });
     }
     for (const p of allSlots.filter((t) => t.periodNumber >= 5).slice(0, 5)) {
-      await prisma.teacherAvailability.create({ data: { teacherId: teachers[8].id, dayOfWeek: p.dayOfWeek, periodId: p.id, isAvailable: false, schoolId: s } });
+      await prisma.teacherAvailability.create({ data: { teacherId: teachers[8].id, dayOfWeek: p.dayOfWeek, periodId: p.id, available: false, schoolId: s } });
     }
     console.log("Created teacher availabilities");
   }
@@ -219,6 +219,29 @@ async function main() {
   await prisma.generalSchoolConstraint.create({ data: { type: "MAX_LESSONS_PER_DAY", value: "7", priority: "HARD", schoolId: s } });
   await prisma.generalSchoolConstraint.create({ data: { type: "SAME_SUBJECT_LIMIT", value: "2", priority: "SOFT", schoolId: s } });
   console.log("Created general school constraints");
+
+  // 16. Lessons
+  const lessons = await Promise.all(
+    csData.slice(0, 10).map((cs) =>
+      prisma.lesson.create({
+        data: {
+          academicYearId: academicYear.id,
+          classId: cs.classId,
+          subjectId: cs.subjectId,
+          teacherId: cs.teacherId,
+          periodsPerWeek: Math.ceil(cs.weeklyHours / 2),
+          requiresConsecutivePeriods: false,
+          schoolId: s,
+        },
+      })
+    )
+  );
+  console.log(`Created ${lessons.length} lessons`);
+
+  // 17. Constraints (unified)
+  await prisma.constraint.create({ data: { schoolId: s, type: "MAX_LESSONS_PER_DAY", priority: "HARD", payload: { limit: 7 } } });
+  await prisma.constraint.create({ data: { schoolId: s, type: "AVOID_GAPS", priority: "SOFT", payload: {} } });
+  console.log("Created unified constraints");
 
   console.log("\nSeeding complete!");
 }

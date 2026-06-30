@@ -41,6 +41,25 @@ enum Priority {
   SOFT
 }
 
+enum TimetableStatus {
+  DRAFT
+  GENERATED
+  PUBLISHED
+}
+
+enum ConstraintType {
+  TEACHER_UNAVAILABLE
+  MAX_LESSONS_PER_DAY
+  MAX_CONSECUTIVE_LESSONS
+  AVOID_GAPS
+  MORNING_ONLY
+  AFTERNOON_ONLY
+  FIXED_LESSON
+  PREFERRED_ROOM
+  NO_LAST_PERIOD
+  CONSECUTIVE_PERIODS
+}
+
 enum TeacherConstraintType {
   MAX_LESSONS_PER_DAY
   MAX_CONSECUTIVE_LESSONS
@@ -99,6 +118,9 @@ model School {
   roomConstraints       RoomConstraint[]
   fixedLessons          FixedLesson[]
   generalConstraints    GeneralSchoolConstraint[]
+  lessons               Lesson[]
+  timetables            Timetable[]
+  constraints           Constraint[]
 
   @@map("schools")
 }
@@ -113,6 +135,9 @@ model AcademicYear {
   school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  lessons    Lesson[]
+  timetables Timetable[]
 
   @@unique([name, schoolId])
   @@index([schoolId])
@@ -147,6 +172,7 @@ model Class {
   classSubjects ClassSubject[]
   classConstraints ClassConstraint[]
   fixedLessons  FixedLesson[]
+  lessons       Lesson[]
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
@@ -172,6 +198,7 @@ model Teacher {
   teacherAvailabilities TeacherAvailability[]
   teacherConstraints TeacherConstraint[]
   fixedLessons  FixedLesson[]
+  lessons       Lesson[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -191,6 +218,7 @@ model Subject {
   teacherSubjects  TeacherSubject[]
   classSubjects    ClassSubject[]
   fixedLessons     FixedLesson[]
+  lessons          Lesson[]
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
@@ -209,6 +237,8 @@ model Room {
   school         School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   roomConstraints RoomConstraint[]
   fixedLessons   FixedLesson[]
+  lessons        Lesson[]        @relation("LessonRoom")
+  preferredLessons Lesson[]      @relation("LessonPreferredRoom")
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 
@@ -273,7 +303,7 @@ model TeacherAvailability {
   teacher   Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
   dayOfWeek DayOfWeek
   periodId  String
-  isAvailable Boolean @default(true)
+  available Boolean   @default(true)
   schoolId  String
   school    School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   createdAt DateTime  @default(now())
@@ -374,4 +404,88 @@ model GeneralSchoolConstraint {
 
   @@index([schoolId])
   @@map("general_school_constraints")
+}
+
+model Lesson {
+  id                        String   @id @default(cuid())
+  schoolId                  String
+  school                    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  academicYearId            String
+  academicYear              AcademicYear @relation(fields: [academicYearId], references: [id])
+  classId                   String
+  class                     Class    @relation(fields: [classId], references: [id])
+  subjectId                 String
+  subject                   Subject  @relation(fields: [subjectId], references: [id])
+  teacherId                 String
+  teacher                   Teacher  @relation(fields: [teacherId], references: [id])
+  roomId                    String?
+  room                      Room?    @relation("LessonRoom", fields: [roomId], references: [id])
+  periodsPerWeek            Int      @default(1)
+  requiresConsecutivePeriods Boolean @default(false)
+  preferredRoomId           String?
+  preferredRoom             Room?    @relation("LessonPreferredRoom", fields: [preferredRoomId], references: [id])
+  timetableEntries          TimetableEntry[]
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  @@index([schoolId])
+  @@index([classId])
+  @@index([teacherId])
+  @@index([subjectId])
+  @@index([academicYearId])
+  @@map("lessons")
+}
+
+model Timetable {
+  id             String          @id @default(cuid())
+  schoolId       String
+  school         School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear    @relation(fields: [academicYearId], references: [id])
+  version        Int             @default(1)
+  status         TimetableStatus @default(DRAFT)
+  entries        TimetableEntry[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([schoolId, academicYearId, version])
+  @@index([schoolId])
+  @@index([academicYearId])
+  @@map("timetables")
+}
+
+model TimetableEntry {
+  id           String    @id @default(cuid())
+  timetableId  String
+  timetable    Timetable @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+  lessonId     String
+  lesson       Lesson    @relation(fields: [lessonId], references: [id])
+  classId      String
+  teacherId    String
+  subjectId    String
+  roomId       String?
+  dayOfWeek    DayOfWeek
+  periodId     String
+
+  @@index([timetableId])
+  @@index([lessonId])
+  @@index([classId])
+  @@index([teacherId])
+  @@index([dayOfWeek, periodId])
+  @@map("timetable_entries")
+}
+
+model Constraint {
+  id        String         @id @default(cuid())
+  schoolId  String
+  school    School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  type      ConstraintType
+  priority  Priority       @default(HARD)
+  payload   Json           @default("{}")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([schoolId])
+  @@index([type])
+  @@map("constraints")
 }

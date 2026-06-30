@@ -21,7 +21,10 @@ export async function createTeacherAvailability(data: TeacherAvailabilityFormDat
 }
 
 export async function updateTeacherAvailability(id: string, schoolId: string, data: TeacherAvailabilityFormData) {
-  return prisma.teacherAvailability.update({ where: { id }, data: { ...data, schoolId } });
+  return prisma.teacherAvailability.update({
+    where: { id },
+    data: { ...data, schoolId },
+  });
 }
 
 export async function deleteTeacherAvailability(id: string, schoolId: string) {

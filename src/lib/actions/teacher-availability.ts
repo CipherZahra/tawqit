@@ -8,7 +8,7 @@ import { getSchoolId } from "@/lib/school";
 export async function createTeacherAvailability(formData: FormData) {
   const schoolId = getSchoolId();
   const raw = Object.fromEntries(formData);
-  const parsed = teacherAvailabilitySchema.safeParse({ ...raw, isAvailable: raw.isAvailable === "true" });
+  const parsed = teacherAvailabilitySchema.safeParse({ ...raw, available: raw.available === "true" });
   if (!parsed.success) throw new Error(parsed.error.issues.map((e) => e.message).join(", "));
   await db.createTeacherAvailability({ ...parsed.data, schoolId });
   revalidatePath("/teacher-availability");
@@ -17,7 +17,7 @@ export async function createTeacherAvailability(formData: FormData) {
 export async function updateTeacherAvailability(id: string, formData: FormData) {
   const schoolId = getSchoolId();
   const raw = Object.fromEntries(formData);
-  const parsed = teacherAvailabilitySchema.safeParse({ ...raw, isAvailable: raw.isAvailable === "true" });
+  const parsed = teacherAvailabilitySchema.safeParse({ ...raw, available: raw.available === "true" });
   if (!parsed.success) throw new Error(parsed.error.issues.map((e) => e.message).join(", "));
   await db.updateTeacherAvailability(id, schoolId, parsed.data);
   revalidatePath("/teacher-availability");

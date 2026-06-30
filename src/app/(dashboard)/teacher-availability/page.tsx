@@ -31,7 +31,7 @@ export default async function TeacherAvailabilityPage() {
           }, sortable: true },
           { key: "dayOfWeek", header: "Day", render: (item) => <Badge variant="secondary">{String(item.dayOfWeek)}</Badge>, sortable: true },
           { key: "periodId", header: "Period", render: (item) => `Period ${String(item.periodId)}`, sortable: true },
-          { key: "isAvailable", header: "Status", render: (item) => item.isAvailable ? <Badge>Available</Badge> : <Badge variant="destructive">Unavailable</Badge>, sortable: true },
+          { key: "available", header: "Status", render: (item) => item.available ? <Badge>Available</Badge> : <Badge variant="destructive">Unavailable</Badge>, sortable: true },
         ]}
         data={items.map((item) => ({
           ...item,

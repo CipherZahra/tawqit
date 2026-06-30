@@ -63,7 +63,7 @@ export function TeacherAvailabilityForm({ teachers, timeSlots, item }: Props) {
         </select>
       </FormField>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="isAvailable" value="true" defaultChecked={item?.isAvailable ?? true} className="rounded border-zinc-300" />
+        <input type="checkbox" name="available" value="true" defaultChecked={item?.available ?? true} className="rounded border-zinc-300" />
         Available
       </label>
     </FormWrapper>

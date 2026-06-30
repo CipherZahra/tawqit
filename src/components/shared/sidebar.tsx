@@ -19,6 +19,9 @@ import {
   Pin,
   Building2,
   FileX,
+  ListChecks,
+  Table2,
+  Grip,
   type LucideIcon,
 } from "lucide-react";
 
@@ -37,6 +40,11 @@ const navItems: NavItem[] = [
   { href: "/time-slots", label: "Time Slots", icon: Clock },
   { href: "/teacher-subjects", label: "Teacher Subjects", icon: BookCopy },
   { href: "/class-subjects", label: "Class Subjects", icon: GraduationCap },
+  { type: "separator", label: "Timetable" },
+  { href: "/lessons", label: "Lessons", icon: ListChecks },
+  { href: "/timetables", label: "Timetables", icon: Table2 },
+  { href: "/timetable-entries", label: "Entries", icon: Grip },
+  { href: "/constraints", label: "Constraints", icon: AlertTriangle },
   { type: "separator", label: "Constraints" },
   { href: "/teacher-availability", label: "Teacher Availability", icon: Ban },
   { href: "/teacher-constraints", label: "Teacher Constraints", icon: AlertTriangle },
